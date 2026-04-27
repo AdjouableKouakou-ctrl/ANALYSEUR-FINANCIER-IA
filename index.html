@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyseur de Financement | ANTIGRAVITY AI</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel processing -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- Marked for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="langSelect">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+        </select>
+    </div>
+
+    <header>
+        <div class="logo">▲ ANTIGRAVITY AI</div>
+        <h1 id="mainTitle">Analyseur de Financement</h1>
+        <p id="subTitle" class="subtitle">Obtenez une évaluation de crédit automatisée en propulsant vos bilans à travers notre Agent IA hyper-analytique.</p>
+    </header>
+
+    <main class="container">
+        <!-- Panel 1: Input -->
+        <div class="panel left-panel">
+            <h2 id="step1Title">1. SOUMETTRE LE DOSSIER</h2>
+            
+            <div class="input-group api-key-box">
+                <label id="apiKeyLabel">🔑 Votre Clé API (Optionnelle si code interne) :</label>
+                <input type="password" id="apiKey" placeholder="Commence par AIzaSy...">
+            </div>
+
+            <div class="input-group">
+                <label id="companyLabel">Nom de l'entreprise étudiée</label>
+                <input type="text" id="companyName" placeholder="Ex: TechNova Inc.">
+            </div>
+
+            <div class="input-group">
+                <label id="filesLabel">Comptes annuels de l'entreprise</label>
+                <div class="file-drop-area" id="dropZone">
+                    <div class="file-icon">📄</div>
+                    <span id="dropText">Glisser-déposer un document ou cliquer</span>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xls,.csv,image/*">
+                </div>
+                <div id="fileList" class="file-list"></div>
+            </div>
+
+            <div class="input-group">
+                <label id="shareholdersLabel">Bilan personnel des actionnaires (Optionnel)</label>
+                <div class="file-drop-area" id="dropZoneShareholders">
+                    <div class="file-icon">👥</div>
+                    <span id="dropTextShareholders">Glisser-déposer un document ou cliquer</span>
+                    <input type="file" id="fileInputShareholders" multiple accept=".pdf,.xlsx,.xls,.csv,image/*">
+                </div>
+                <div id="fileListShareholders" class="file-list"></div>
+            </div>
+
+            <h3 id="simTitle" style="color: #a1a1aa; font-size: 0.9rem; margin: 15px 0 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Simulation du Prêt (Optionnel)</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 25px;">
+                <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                    <label id="loanAmountLabel" style="font-size: 0.8rem;">Montant ($)</label>
+                    <input type="number" id="loanAmount" placeholder="Ex: 50000" style="padding: 10px; font-size: 0.9rem;">
+                </div>
+                <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                    <label id="loanRateLabel" style="font-size: 0.8rem;">Taux (%)</label>
+                    <input type="number" step="0.1" id="loanRate" placeholder="Ex: 5.5" style="padding: 10px; font-size: 0.9rem;">
+                </div>
+                <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                    <label id="loanTermLabel" style="font-size: 0.8rem;">Durée (Ans)</label>
+                    <input type="number" id="loanTerm" placeholder="Ex: 5" style="padding: 10px; font-size: 0.9rem;">
+                </div>
+            </div>
+
+            <button id="analyzeBtn" class="primary-btn">Lancer l'Analyse Agentique</button>
+        </div>
+
+        <!-- Panel 2: Output -->
+        <div class="panel right-panel">
+            <h2 id="step2Title">2. DIAGNOSTIC CRÉDIT (IA)</h2>
+            <div id="resultsArea" class="results-area empty">
+                <p id="waitingText" class="waiting-text">En attente d'un dossier à analyser...</p>
+                <div id="loadingIndicator" class="hidden">
+                    <div class="spinner"></div>
+                    <p id="loadingText">Analyse approfondie en cours...</p>
+                </div>
+                <div id="analysisContent" class="markdown-body"></div>
+                <button id="exportBtn" class="secondary-btn hidden" style="margin-top: 20px; width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif;">💾 Télécharger le rapport</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot-container collapsed" id="chatbot">
+        <div class="chatbot-header" id="chatbotHeader">
+            <div class="chatbot-title">
+                <span class="status-dot"></span>
+                <span id="chatTitle">Ask the AI Analyst</span>
+            </div>
+            <button class="collapse-btn" id="collapseBtn">▲</button>
+        </div>
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai-message">
+                    <span id="welcomeMessage">Bonjour, je suis l'Agent Virtuel certifié en analyse de risques. Que souhaitez-vous examiner en détail ?</span>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Question sur les bilans...">
+                <button id="sendBtn">ENVOYER</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
